@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alien Character — AUI Challenge</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      background: #e8ded0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      position: relative;
+      width: min(100vw, calc(100vh * 1680 / 1050));
+      height: min(100vh, calc(100vw * 1050 / 1680));
+      overflow: hidden;
+      background: #e8ded0;
+    }
+
+    .screen__bg,
+    .screen__logo,
+    .screen__dancer,
+    .screen__character,
+    .screen__eye,
+    .screen__menu-overlay,
+    .screen__menu,
+    .screen__music,
+    .screen__title,
+    .screen__play {
+      position: absolute;
+    }
+
+    .screen__bg {
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .screen__bg img {
+      position: absolute;
+      left: 0;
+      top: -65.12%;
+      width: 100%;
+      height: 218.25%;
+      max-width: none;
+      object-fit: cover;
+    }
+
+    .screen__logo {
+      left: 23.99%;
+      top: 15.67%;
+      width: 48.51%;
+      height: 28.96%;
+    }
+
+    .screen__logo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+    }
+
+    .screen__dancer {
+      left: 41.01%;
+      top: 26.48%;
+      width: 19.05%;
+      height: 62.95%;
+      transform-origin: 50% 88%;
+    }
+
+    .screen__dancer.is-dancing {
+      animation: character-dance 0.55s ease-in-out infinite;
+    }
+
+    @keyframes character-dance {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+
+      20% {
+        transform: translateY(-2.5%) rotate(-5deg) scale(1.02);
+      }
+
+      40% {
+        transform: translateY(-4.5%) rotate(4deg) scale(1.03);
+      }
+
+      60% {
+        transform: translateY(-2%) rotate(-4deg) scale(1.02);
+      }
+
+      80% {
+        transform: translateY(-3.5%) rotate(5deg) scale(1.03);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen__dancer.is-dancing {
+        animation: none;
+      }
+    }
+
+    .screen__character {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .screen__character img {
+      position: absolute;
+      left: -50.18%;
+      top: -16.09%;
+      width: 194.83%;
+      height: 128.69%;
+      max-width: none;
+    }
+
+    .screen__eye {
+      left: 17.53%;
+      top: 12.25%;
+      width: 66.25%;
+      height: 18.16%;
+      pointer-events: none;
+    }
+
+    .screen__eye svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .icon-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.29%;
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 999px;
+      background: rgba(93, 51, 0, 0.1);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .icon-button:hover {
+      background: rgba(93, 51, 0, 0.16);
+    }
+
+    .icon-button.is-active {
+      background: rgba(93, 51, 0, 0.22);
+    }
+
+    .icon-button.is-active .music-icon {
+      animation: music-pulse 0.55s ease-in-out infinite;
+    }
+
+    .icon-button:focus-visible {
+      outline: 2px solid #000;
+      outline-offset: 2px;
+    }
+
+    @keyframes music-pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.12);
+      }
+    }
+
+    .screen__menu {
+      left: 2.86%;
+      top: 4.57%;
+      z-index: 20;
+    }
+
+    .screen__music {
+      left: 92.86%;
+      top: 4.57%;
+      z-index: 20;
+    }
+
+    .screen__menu-overlay {
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(232, 222, 208, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .screen__menu-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .screen__menu-overlay-text {
+      max-width: 90%;
+      font-size: clamp(32px, 5vw, 72px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #000;
+      text-align: center;
+      transform: translateY(12px);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .screen__menu-overlay.is-open .screen__menu-overlay-text {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen__menu-overlay,
+      .screen__menu-overlay-text {
+        transition: none;
+      }
+
+      .screen__menu-overlay-text {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    .menu-icon {
+      position: relative;
+      width: 44.44%;
+      height: 44.44%;
+    }
+
+    .menu-icon span {
+      position: absolute;
+      left: 0;
+      height: 9.375%;
+      border-radius: 40px;
+      background: #000;
+    }
+
+    .menu-icon span:nth-child(1) {
+      top: 18.75%;
+      width: 100%;
+    }
+
+    .menu-icon span:nth-child(2) {
+      top: 46.875%;
+      left: 28.125%;
+      width: 71.875%;
+    }
+
+    .menu-icon span:nth-child(3) {
+      top: 75%;
+      left: 15.625%;
+      width: 84.375%;
+    }
+
+    .music-icon {
+      width: 44.44%;
+      height: 44.44%;
+    }
+
+    .music-icon img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen__title {
+      left: 3.57%;
+      bottom: 5.9%;
+      font-size: clamp(20px, 2.14vw, 36px);
+      font-weight: 700;
+      line-height: 1;
+      color: #000;
+      white-space: nowrap;
+    }
+
+    .screen__play {
+      left: 91.81%;
+      top: 88.57%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 6.86%;
+      padding: 0 clamp(24px, 2.38vw, 40px);
+      border: none;
+      border-radius: 999px;
+      background: rgba(93, 51, 0, 0.1);
+      font-family: inherit;
+      font-size: clamp(16px, 1.31vw, 22px);
+      font-weight: 700;
+      line-height: 1;
+      color: #000;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .screen__play:hover {
+      background: rgba(93, 51, 0, 0.16);
+    }
+
+    .screen__play:focus-visible {
+      outline: 2px solid #000;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="viewport">
+    <div class="screen" data-node-id="1824:2">
+      <div class="screen__bg" data-node-id="1824:3" aria-hidden="true">
+        <img src="assets/bg.png" alt="">
+      </div>
+
+      <div class="screen__logo" data-node-id="1824:4" aria-hidden="true">
+        <img src="assets/logo.svg" alt="">
+      </div>
+
+      <div class="screen__dancer" data-node-id="1824:10">
+        <div class="screen__character" aria-hidden="true">
+          <img src="assets/character.png" alt="">
+        </div>
+
+        <div class="screen__eye" data-node-id="1824:11" aria-hidden="true">
+          <svg viewBox="0 0 212 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <g id="left-eye" filter="url(#filter0_d_1824_4125)">
+              <ellipse cx="72" cy="60" rx="14" ry="19" fill="white"/>
+            </g>
+            <g id="right-eye" filter="url(#filter1_d_1824_4125)">
+              <ellipse cx="140" cy="60" rx="14" ry="19" fill="white"/>
+            </g>
+            <defs>
+              <filter id="filter0_d_1824_4125" x="44" y="27" width="56" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feMorphology radius="2" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_1824_4125"/>
+                <feOffset/>
+                <feGaussianBlur stdDeviation="6"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0.964706 0 0 0 0 0.937255 0 0 0 0 0.901961 0 0 0 0.7 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1824_4125"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1824_4125" result="shape"/>
+              </filter>
+              <filter id="filter1_d_1824_4125" x="112" y="27" width="56" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feMorphology radius="2" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_1824_4125"/>
+                <feOffset/>
+                <feGaussianBlur stdDeviation="6"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0.964706 0 0 0 0 0.937255 0 0 0 0 0.901961 0 0 0 0.7 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1824_4125"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1824_4125" result="shape"/>
+              </filter>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <button class="icon-button screen__menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu-overlay" data-node-id="1824:14">
+        <span class="menu-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <div class="screen__menu-overlay" id="menu-overlay" aria-hidden="true">
+        <p class="screen__menu-overlay-text">инфосервисы супер</p>
+      </div>
+
+      <button class="icon-button screen__music" type="button" aria-label="Toggle music" data-node-id="1824:19">
+        <span class="music-icon" aria-hidden="true">
+          <img src="assets/music-icon.svg" alt="">
+        </span>
+      </button>
+
+      <h1 class="screen__title" data-node-id="1824:22">Alien Character</h1>
+
+      <button class="screen__play" type="button" data-node-id="1824:23">Play Now</button>
+    </div>
+  </main>
+  <script>
+    (function () {
+      const eyeArea = document.querySelector('.screen__eye');
+      const leftEye = document.getElementById('left-eye');
+      const rightEye = document.getElementById('right-eye');
+
+      const eyes = [
+        { element: leftEye, center: { x: 72, y: 60 }, offset: { x: 0, y: 0 } },
+        { element: rightEye, center: { x: 140, y: 60 }, offset: { x: 0, y: 0 } },
+      ];
+
+      const maxOffset = 8;
+      const smoothing = 0.18;
+      let target = { x: 106, y: 60 };
+      let rafId = null;
+
+      function clientToSvg(clientX, clientY) {
+        const rect = eyeArea.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * 212,
+          y: ((clientY - rect.top) / rect.height) * 120,
+        };
+      }
+
+      function clampOffset(center, point) {
+        const dx = point.x - center.x;
+        const dy = point.y - center.y;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance === 0) {
+          return { x: 0, y: 0 };
+        }
+
+        const scale = Math.min(distance, maxOffset) / distance;
+        return { x: dx * scale, y: dy * scale };
+      }
+
+      function animateEyes() {
+        let stillMoving = false;
+
+        eyes.forEach((eye) => {
+          const desired = clampOffset(eye.center, target);
+          eye.offset.x += (desired.x - eye.offset.x) * smoothing;
+          eye.offset.y += (desired.y - eye.offset.y) * smoothing;
+
+          if (Math.abs(desired.x - eye.offset.x) > 0.05 || Math.abs(desired.y - eye.offset.y) > 0.05) {
+            stillMoving = true;
+          }
+
+          eye.element.setAttribute(
+            'transform',
+            `translate(${eye.offset.x.toFixed(2)}, ${eye.offset.y.toFixed(2)})`
+          );
+        });
+
+        rafId = stillMoving ? requestAnimationFrame(animateEyes) : null;
+      }
+
+      function scheduleAnimation() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(animateEyes);
+        }
+      }
+
+      function handlePointerMove(event) {
+        target = clientToSvg(event.clientX, event.clientY);
+        scheduleAnimation();
+      }
+
+      function resetEyes() {
+        target = { x: 106, y: 60 };
+        scheduleAnimation();
+      }
+
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerleave', resetEyes);
+
+      const dancer = document.querySelector('.screen__dancer');
+      const musicButton = document.querySelector('.screen__music');
+
+      musicButton.addEventListener('click', () => {
+        const isDancing = dancer.classList.toggle('is-dancing');
+        musicButton.classList.toggle('is-active', isDancing);
+        musicButton.setAttribute('aria-label', isDancing ? 'Stop music' : 'Toggle music');
+        musicButton.setAttribute('aria-pressed', String(isDancing));
+      });
+
+      const menuButton = document.querySelector('.screen__menu');
+      const menuOverlay = document.getElementById('menu-overlay');
+
+      function setMenuOpen(isOpen) {
+        menuOverlay.classList.toggle('is-open', isOpen);
+        menuButton.classList.toggle('is-active', isOpen);
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+        menuButton.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+        menuOverlay.setAttribute('aria-hidden', String(!isOpen));
+      }
+
+      menuButton.addEventListener('click', () => {
+        setMenuOpen(!menuOverlay.classList.contains('is-open'));
+      });
+
+      menuOverlay.addEventListener('click', () => {
+        setMenuOpen(false);
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuOverlay.classList.contains('is-open')) {
+          setMenuOpen(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
